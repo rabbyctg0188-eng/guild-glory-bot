@@ -269,7 +269,7 @@ $("alist").addEventListener("click",async function(e){
   try {await window.firestoreSetOrderStatus(b.dataset.id,b.dataset.s);await alist();await mine();}
   catch(err){show($("aimsg"),"স্ট্যাটাস আপডেট হয়নি। Admin Rules ও UID পরীক্ষা করুন।","er");b.disabled=false;}
 });
-$("aibtn").addEventListener("click",function(){
+if($("aibtn")) $("aibtn").addEventListener("click",function(){
   show($("aimsg"),"WhatsApp CODE দিয়ে অর্ডার ইমপোর্ট বন্ধ রাখা হয়েছে। Customer-কে ওয়েবসাইট থেকে Login করে Order করতে বলুন।","er");
 });
 draw();mine();
