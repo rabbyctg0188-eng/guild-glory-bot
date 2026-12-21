@@ -1,0 +1,47 @@
+
+async function alist(){
+  if(!window.authUser){
+    $("alist").textContent="প্রথমে Admin অ্যাকাউন্ট দিয়ে Login করুন।";
+    return;
+  }
+
+  try {
+    var a = await window.firestoreAdminOrders();
+
+    $("alist").innerHTML = a.length
+      ? a.map(function(o){
+
+        var link = waLink(
+          wn(o.phone),
+          "অর্ডার "+o.id+": "+(RT[o.status]||RT.pending)
+        );
+
+        return card(o) +
+        '<div class="card" style="margin-top:6px;font-size:14px">' +
+        'ফোন: '+esc(o.phone) +
+        (o.price
+          ? ' · '+esc(o.pm)+' ৳'+esc(o.price)+' · TrxID: '+esc(o.trx)+' · থেকে: '+esc(o.snd)
+          : ' · ফ্রি ট্রায়াল'
+        ) +
+
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
+
+        '<button class="btn" style="padding:9px 14px;font-size:14px" data-id="'+esc(o.docId)+'" data-s="accepted">✅ Accept</button>' +
+
+        '<button class="btn sec" style="padding:9px 14px;font-size:14px" data-id="'+esc(o.docId)+'" data-s="done">🏁 Done</button>' +
+
+        '<button class="btn sec" style="padding:9px 14px;font-size:14px" data-id="'+esc(o.docId)+'" data-s="rejected">❌ Reject</button>' +
+
+        '<a class="btn sec" style="padding:9px 14px;font-size:14px" target="_blank" rel="noopener" href="'+link+'">কাস্টমারকে WhatsApp</a>' +
+
+        '</div></div>';
+
+      }).join("")
+      : '<p style="color:var(--mut)">কোনো অর্ডার নেই।</p>';
+
+  } catch(e) {
+    $("alist").textContent =
+      "Admin অনুমতি নেই অথবা অর্ডার লোড হয়নি: " +
+      (e.message || "অজানা সমস্যা");
+  }
+}
