@@ -1,0 +1,98 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.uid == "xj9BCI1v2eNxnlJtwdJozoWEb612";
+    }
+
+    match /orders/{orderId} {
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'uid', 'id', 'plan', 'planName', 'glory',
+          'price', 'gid', 'gname', 'region', 'phone',
+          'pm', 'snd', 'trx', 'status', 'at', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'id', 'plan', 'planName', 'glory',
+          'price', 'gid', 'gname', 'region', 'phone',
+          'pm', 'snd', 'trx', 'status', 'at', 'createdAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.gid is string
+        && request.resource.data.gid.matches('^[0-9]{5,15}$')
+        && request.resource.data.gname is string
+        && request.resource.data.phone is string
+        && request.resource.data.at is string
+        && request.resource.data.region in [
+          'Bangladesh', 'India', 'Pakistan',
+          'Nepal', 'Singapore / অন্যান্য'
+        ]
+        && (
+          (
+            request.resource.data.plan == 'free'
+            && request.resource.data.planName == 'ফ্রি ট্রায়াল'
+            && request.resource.data.glory == '৫,০০০ গ্লোরি'
+            && request.resource.data.price == 0
+            && request.resource.data.pm == ''
+            && request.resource.data.snd == ''
+            && request.resource.data.trx == ''
+          )
+          ||
+          (
+            request.resource.data.plan == 'b4'
+            && request.resource.data.planName == '৪ বট প্ল্যান'
+            && request.resource.data.glory == '৬০,০০০ গ্লোরি'
+            && request.resource.data.price == 120
+            && request.resource.data.pm == 'bKash'
+            && request.resource.data.snd is string
+            && request.resource.data.trx is string
+            && request.resource.data.trx.size() >= 6
+          )
+          ||
+          (
+            request.resource.data.plan == 'b8'
+            && request.resource.data.planName == '৮ বট প্ল্যান'
+            && request.resource.data.glory == '১,০০,০০০ গ্লোরি'
+            && request.resource.data.price == 180
+            && request.resource.data.pm == 'bKash'
+            && request.resource.data.snd is string
+            && request.resource.data.trx is string
+            && request.resource.data.trx.size() >= 6
+          )
+          ||
+          (
+            request.resource.data.plan == 'l7'
+            && request.resource.data.planName == 'লেভেল ১ থেকে ৭'
+            && request.resource.data.glory == '৪,৫০,০০০ গ্লোরি'
+            && request.resource.data.price == 600
+            && request.resource.data.pm == 'bKash'
+            && request.resource.data.snd is string
+            && request.resource.data.trx is string
+            && request.resource.data.trx.size() >= 6
+          )
+        );
+
+      allow read: if signedIn()
+        && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in [
+          'pending', 'accepted', 'done', 'rejected'
+        ];
+
+      allow delete: if false;
+    }
+  }
+}
